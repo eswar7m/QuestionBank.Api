@@ -15,25 +15,45 @@ namespace QuestionBank.Api.Controllers
         [HttpPost]
         public IActionResult AddQuestion([FromBody] QuestionRequest request)
         {
-            throw new NotImplementedException();
+            if (!ModelState.IsValid)
+                return ValidationProblem(ModelState);
+            _nextId = Interlocked.Increment(ref _nextId);
+            Question question = new Question()
+            {
+                Id = _nextId,
+                Title = request.Title,
+                Options = request.Options,
+                CorrectAnswer = request.CorrectAnswer,
+            };
+            _questions.TryAdd(question.Id, question);
+            return CreatedAtAction(nameof(GetQuestionById), new { id = question.Id }, question);
         }
 
         [HttpGet]
         public IActionResult GetAllQuestions()
         {
-            throw new NotImplementedException();
+            var questions = _questions.Values.ToList();
+            return Ok(questions);
         }
 
         [HttpGet("{id}")]
         public IActionResult GetQuestionById(int id)
         {
-            throw new NotImplementedException();
+            if (_questions.TryGetValue(id, out var question))
+            {
+                return Ok(question);
+            }
+            return NotFound();
         }
 
         [HttpDelete("{id}")]
         public IActionResult DeleteQuestion(int id)
         {
-            throw new NotImplementedException();
+            if (_questions.TryRemove(id, out var question))
+            {
+                return NoContent();
+            }
+            return NotFound();
         }
     }
 }
